@@ -1,0 +1,40 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.kid-voices-ai/kidvoice",
+  "title": "KidVoice AI Child Voice Generator",
+  "description": "Generate expressive AI child and character voices, multi-speaker dialogues, and voice previews.",
+  "version": "1.0.0",
+  "websiteUrl": "https://kid-voices-ai.com/developers",
+  "icons": [
+    {
+      "src": "https://kid-voices-ai.com/icons/icon-512x512.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "512x512"
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://kid-voices-ai.com/api/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Optional for public list_voices; required for private generation tools (Bearer kv_live_...).",
+          "value": "Bearer {api_key}",
+          "isRequired": false,
+          "isSecret": true,
+          "variables": {
+            "api_key": {
+              "description": "KidVoice Premium API key from https://kid-voices-ai.com/account/api-keys",
+              "isRequired": false,
+              "isSecret": true,
+              "placeholder": "kv_live_..."
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

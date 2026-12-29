@@ -1,0 +1,19 @@
+{
+  "servers": {
+    "kidvoice": {
+      "type": "http",
+      "url": "https://kid-voices-ai.com/api/mcp",
+      "headers": {
+        "Authorization": "Bearer ${input:kidvoice_api_key}"
+      }
+    }
+  },
+  "inputs": [
+    {
+      "type": "promptString",
+      "id": "kidvoice_api_key",
+      "description": "KidVoice Premium API Key (kv_live_...)",
+      "password": true
+    }
+  ]
+}

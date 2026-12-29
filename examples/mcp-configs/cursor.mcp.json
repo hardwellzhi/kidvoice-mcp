@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "kidvoice": {
+      "url": "https://kid-voices-ai.com/api/mcp",
+      "headers": {
+        "Authorization": "Bearer kv_live_YOUR_API_KEY"
+      }
+    }
+  }
+}

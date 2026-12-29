@@ -1,0 +1,252 @@
+{
+  "name": "KidVoice — Multi-Character Kids Story & Dialogue Audio Generator",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## KidVoice Multi-Character Kids Dialogue Generator\n\nGenerate a multi-speaker children's story or classroom dialogue as a single merged **44.1kHz HD WAV** track using the KidVoice Developer API.\n\n### Setup (2 minutes)\n1. Create a **KidVoice Premium** API key at https://kid-voices-ai.com/account/api-keys\n2. In n8n, create a **Header Auth** credential:\n   - **Name**: `Authorization`\n   - **Value**: `Bearer kv_live_YOUR_API_KEY`\n3. Attach that credential to the **Generate Merged Dialogue WAV** node.\n4. In **Prepare Kids Dialogue Script**, set `idempotency_key` to a stable per-episode or spreadsheet row identifier (never `$execution.id`, because n8n execution retries create a new execution ID). Reusing the same `idempotency_key` with the same `payload` avoids duplicate charges if a network retry happens within 24 hours; use a fresh key for an intentional new take.\n\nDocs & OpenAPI 3.1 schema: https://kid-voices-ai.com/developers",
+        "height": 340,
+        "width": 520
+      },
+      "id": "kv-note-setup",
+      "name": "Setup Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        60
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "kv-trigger",
+      "name": "When clicking 'Test workflow'",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        200,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://kid-voices-ai.com/api/v1/voices",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "limit",
+              "value": "10"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "kv-list-voices",
+      "name": "List Public Child Voices (No Key)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"idempotency_key\": \"kidvoice-fireflies-story-v1\",\n  \"payload\": {\n    \"model\": \"v2\",\n    \"format\": \"wav\",\n    \"language\": \"en\",\n    \"merge_audio\": true,\n    \"pause_ms\": 450,\n    \"auto_tag\": false,\n    \"lines\": [\n      {\n        \"voice_id\": \"Maya\",\n        \"text\": \"[excited] Look! The fireflies are lighting up the whole garden tonight!\"\n      },\n      {\n        \"voice_id\": \"Liam North\",\n        \"text\": \"[whispering] Shh, stay really still — one just landed right next to your lantern.\"\n      },\n      {\n        \"voice_id\": \"Maya\",\n        \"text\": \"[giggling] Make a wish before it flies away!\"\n      }\n    ]\n  }\n}",
+        "options": {}
+      },
+      "id": "kv-prepare-script",
+      "name": "Prepare Kids Dialogue Script",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        680,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://kid-voices-ai.com/api/v1/dialogue",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ $json.idempotency_key }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.payload) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "kv-generate-dialogue",
+      "name": "Generate Merged Dialogue WAV",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        920,
+        480
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_YOUR_KIDVOICE_HEADER_AUTH_CREDENTIAL",
+          "name": "KidVoice Bearer API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "kv-cond-merged-url",
+              "leftValue": "={{ String($json.merged_audio_url || '') }}",
+              "rightValue": "https://",
+              "operator": {
+                "type": "string",
+                "operation": "startsWith"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "kv-check-merged-url",
+      "name": "Has Merged WAV URL?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1160,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.merged_audio_url }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "audio"
+            }
+          },
+          "timeout": 30000
+        }
+      },
+      "id": "kv-download-wav",
+      "name": "Download Merged 44.1kHz WAV",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1420,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ JSON.stringify({ batch_id: $json.batch_id || null, status: $json.status || 'partial', message: 'Merged WAV was unavailable (partial synthesis or merge limit). Use the individual completed line audio_url links below or retry only failed lines with a fresh key.', line_audio_urls: ($json.lines || []).filter(l => typeof l.audio_url === 'string' && l.audio_url.startsWith('https://')).map(l => ({ index: l.index, status: l.status, audio_url: l.audio_url })) }) }}",
+        "options": {}
+      },
+      "id": "kv-partial-fallback",
+      "name": "Return Per-Line Audio Fallback",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1420,
+        580
+      ]
+    }
+  ],
+  "connections": {
+    "When clicking 'Test workflow'": {
+      "main": [
+        [
+          {
+            "node": "List Public Child Voices (No Key)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List Public Child Voices (No Key)": {
+      "main": [
+        [
+          {
+            "node": "Prepare Kids Dialogue Script",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Kids Dialogue Script": {
+      "main": [
+        [
+          {
+            "node": "Generate Merged Dialogue WAV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Merged Dialogue WAV": {
+      "main": [
+        [
+          {
+            "node": "Has Merged WAV URL?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Merged WAV URL?": {
+      "main": [
+        [
+          {
+            "node": "Download Merged 44.1kHz WAV",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Return Per-Line Audio Fallback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
