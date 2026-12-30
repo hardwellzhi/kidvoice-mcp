@@ -1,5 +1,7 @@
 # KidVoice MCP Server (`com.kid-voices-ai/kidvoice`)
 
+[![KidVoice MCP connector](https://glama.ai/mcp/connectors/com.kid-voices-ai/kidvoice/badges/score.svg)](https://glama.ai/mcp/connectors/com.kid-voices-ai/kidvoice)
+
 Official remote **Model Context Protocol (MCP)** server documentation, client configurations, registry manifest, and workflow examples for **[KidVoice](https://kid-voices-ai.com)** — the expressive AI child, character, and storybook voice generator.
 
 [![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-com.kid--voices--ai%2Fkidvoice-blue)](https://registry.modelcontextprotocol.io/v0.1/servers/com.kid-voices-ai%2Fkidvoice/versions/latest)
