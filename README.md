@@ -8,6 +8,8 @@ Official remote **Model Context Protocol (MCP)** server documentation, client co
 [![Transport](https://img.shields.io/badge/Transport-Streamable%20HTTP-2ea44f)](https://kid-voices-ai.com/developers)
 [![OpenAPI 3.1](https://img.shields.io/badge/OpenAPI-3.1-6BA539)](https://kid-voices-ai.com/api/v1/openapi.json)
 [![License: MIT](https://img.shields.io/badge/Docs%20%26%20Examples-MIT-lightgrey.svg)](./LICENSE)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-hardwellzhi-kidvoice-mcp-0c88af68/badge.svg)](https://www.tensorblock.co/mcp/servers/github-hardwellzhi-kidvoice-mcp-0c88af68)
+
 
 Connect Claude Code, Claude Desktop, Cursor, VS Code, Windsurf, or any Streamable HTTP MCP client directly to **`https://kid-voices-ai.com/api/mcp`** — no local runtime or installation required.
 
